@@ -1,0 +1,60 @@
+1. Prompt tối ưu (theo cấu trúc 5 thành phần)
+Hãy đóng vai trò là một Java Debugger Senior.
+[Context]
+Tôi gặp lỗi khi chạy lớp PaymentProcessor trong dự án Java/Spring Boot.
+
+[Mã nguồn]
+import java.util.Map;
+public class PaymentProcessor {
+    private Map<String, Double> exchangeRates;
+    public double processPayment(String currency, double amount) {
+        double rate = exchangeRates.get(currency);
+        return amount * rate;
+    }
+}
+
+[Stack Trace]
+Exception in thread "main" java.lang.NullPointerException:
+Cannot invoke "java.util.Map.get(Object)"
+because "this.exchangeRates" is null
+at PaymentProcessor.processPayment(PaymentProcessor.java:7)
+at Main.main(Main.java:8)
+
+[Task]
+
+Phân tích Stack Trace.
+Xác định Root Cause của lỗi.
+Giải thích tại sao NullPointerException xảy ra.
+Đề xuất cách sửa an toàn nhất.
+Không phá vỡ tính đóng gói (Encapsulation) của OOP.
+Khởi tạo exchangeRates bằng ConcurrentHashMap.
+
+[Output]
+
+Giải thích lỗi ngắn gọn.
+Chỉ rõ dòng gây lỗi.
+Sinh mã nguồn Java hoàn chỉnh sau khi sửa.
+2. Mã nguồn Java đã sửa
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+public class PaymentProcessor {
+    private final Map<String, Double> exchangeRates;
+    public PaymentProcessor() {
+        this.exchangeRates = new ConcurrentHashMap<>();
+    }
+    public double processPayment(String currency, double amount) {
+        Double rate = exchangeRates.get(currency);
+        if (rate == null) {
+            throw new IllegalArgumentException(
+                    "Unsupported currency: " + currency);
+        }
+        return amount * rate;
+    }
+}
+3. Giải thích lỗi
+Dòng gây lỗi:
+double rate = exchangeRates.get(currency);
+Root Cause: Biến exchangeRates được khai báo nhưng chưa được khởi tạo nên có giá trị null.
+Khi gọi:
+exchangeRates.get(currency);
+JVM cố gọi phương thức get() trên một đối tượng null nên phát sinh NullPointerException.
